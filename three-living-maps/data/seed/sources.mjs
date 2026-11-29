@@ -360,7 +360,7 @@ export const sources = [
     title: '人工智能前沿与创新-三张活地图讲义-一-课程大作业.md',
     publisher: '本项目仓库（课程讲义整理稿）',
     author: '课程组 / 小组整理',
-    url: 'file:///D:/桌面/大作业/人工智能前沿与创新-三张活地图讲义-一-课程大作业.md',
+    url: 'https://three-living-maps.pages.dev/docs/course-lecture-assignment.md',
     published_at: '2026-10-17',
     accessed_at: '2026-11-01',
     source_type: 'project_doc',
@@ -376,14 +376,14 @@ export const sources = [
       '访问要求：云端运行、国内普通网络可访问、无需安装软件、无需逐人申请权限、不索取个人模型密钥',
       '现场展示 8 分钟结构：选题 1 分钟、三图 3 分钟、AI 能力 2 分钟、认识变化 1 分钟、未知与后续 1 分钟'
     ],
-    notes: '一手项目资料（课程讲义整理稿），本地文件，无公开 URL。整理日期 2026-10-17。'
+    notes: '一手项目资料（课程讲义整理稿）。原文已托管于本站：https://three-living-maps.pages.dev/docs/course-lecture-assignment.md，公网可直接打开。整理日期 2026-10-17。'
   },
   {
     id: 'S-25',
     title: '附件.培养方案(1).docx —— 2026级人工智能专业培养方案',
     publisher: '项目附件（学校培养方案节选）',
     author: '未署名（学校教务文件）',
-    url: 'file:///D:/桌面/大作业/附件.培养方案(1).docx',
+    url: 'https://three-living-maps.pages.dev/docs/curriculum-plan-2026.docx',
     published_at: null,
     accessed_at: '2026-11-01',
     source_type: 'curriculum',
@@ -395,14 +395,14 @@ export const sources = [
       '毕业要求 6 明确列出「文献检索、问题分析、实验设计、结果解释和学术表达」',
       '毕业要求 8 明确列出「安全性、公平性、透明性、隐私保护、知识产权、可解释性和社会影响」'
     ],
-    notes: '一手项目资料（本地 docx，Apache POI 生成，dc:creator=Apache POI，创建时间 2026-10-17T09:20:02Z）。重要限制：该附件只包含「培养目标」与「毕业要求」，不含课程目录、学分表或教学进程表，因此所有具体课名均无法从该文件核实。'
+    notes: '一手项目资料（docx，Apache POI 生成，dc:creator=Apache POI，创建时间 2026-10-17T09:20:02Z）。原文已托管于本站：https://three-living-maps.pages.dev/docs/curriculum-plan-2026.docx。重要限制：该附件只包含「培养目标」与「毕业要求」，不含课程目录、学分表或教学进程表，因此所有具体课名均无法从该文件核实。'
   },
   {
     id: 'S-26',
     title: '三张活地图-项目完整方案-V2.0-一步到位版.md',
     publisher: '本项目仓库',
     author: '项目方案文档',
-    url: 'file:///D:/桌面/大作业/三张活地图-项目完整方案-V2.0-一步到位版.md',
+    url: 'https://three-living-maps.pages.dev/docs/project-plan-v2.md',
     published_at: null,
     accessed_at: '2026-11-01',
     source_type: 'project_doc',
@@ -415,7 +415,7 @@ export const sources = [
       'AI 能力必须与地图数据集成、无命中时不得编造',
       '评测集 10–20 题及必须评估的维度'
     ],
-    notes: '项目内部规格文档（一手）。本地文件。'
+    notes: '项目内部规格文档（一手）。原文已托管于本站：https://three-living-maps.pages.dev/docs/project-plan-v2.md。'
   },
   {
     id: 'S-27',
@@ -661,7 +661,7 @@ export const sources = [
     title: '本项目实际模型调用与评测运行记录',
     publisher: '本项目（three-living-maps）',
     author: 'Codex Agent 实测',
-    url: 'file:///D:/桌面/大作业/three-living-maps/data/eval-results.json',
+    url: 'https://three-living-maps.pages.dev/docs/eval-results-2026-11-01.json',
     published_at: '2026-11-01',
     accessed_at: '2026-11-01',
     source_type: 'benchmark',
@@ -669,28 +669,28 @@ export const sources = [
       '本项目 AI 助手的真实运行结果、耗时、token 用量与评分（由 scripts/run-eval.mjs 实际执行生成）',
       '评测环境信息（Node 版本、模型渠道、并发数）'
     ],
-    notes: '一手运行数据。所有分数来自实际执行，禁止预填；重新执行 npm run eval 可复现。'
+    notes: '一手运行数据。所有分数来自实际执行，禁止预填；重新执行 npm run eval 可复现。原始 JSON 已托管于本站：https://three-living-maps.pages.dev/docs/eval-results-2026-11-01.json。'
   },
   {
     id: 'S-44',
     title: '「三张活地图」小组分工细则（V1.1）',
     publisher: '本项目小组（成员确认文档）',
     author: '刘京 · 秦伟轩 · 鲍家弘 · 解子杰（组长）',
-    url: 'file:///D:/BJH/三张活地图-小组分工细则.pdf',
+    url: 'https://three-living-maps.pages.dev/team-division.pdf',
     published_at: '2026-11-02',
     accessed_at: '2026-11-02',
     source_type: 'project_doc',
     supports: [
       '小组成员 4 人及角色：刘京（内容治理与项目文档负责人）、秦伟轩（数据与后端负责人）、鲍家弘（前端与可视化负责人）、解子杰（组长·项目统筹与 AI/评测负责人）',
       '工作量占比约 25%/人，实测分摊 25:24:24:27；技术开发与内容建设双线切分',
-      '内容建设量化分摊：领域节点 鲍34/解33；生态节点 刘22/秦22；认知节点 刘30；关系登记 58/48/64/63；来源提交 12/11/10/10；评测题 3/3/4/4（合计与线上 141/233/43/14 一致）',
+      '内容建设量化分摊：领域节点 鲍34/解33；生态节点 刘22/秦22；认知节点 刘30；关系登记 58/48/64/63；来源提交 12/11/10/10；评测题 3/3/4/4（合计与线上 142/238/44/14 一致）',
       '技术开发模块归属 13 项（数据库/公开API/管理端/安全/前端/三图渲染/移动端/检索/AI/评测/测试/部署/内容治理），每项含牵头人与协作人',
       '阶段里程碑 P1–P6 人员任务矩阵（选题规划→数据建设→功能开发→联调测试→部署交付→运维更新）',
       '协作机制：Git 分支+交叉评审、DATA-DICTIONARY 为接口唯一事实来源、内容流水线（撰写→来源→验收→入库→呈现）、反馈转修改闭环、每周例会、密钥纪律',
       '质量与学术诚信约定 6 条（待核实标注、禁止预填分数、knowledge_status 不猜测、贡献依据真实记录、抓取失败保留记录、快变量标核查日期）',
       '文档版本 V1.1，编制日期 2026-11-02（修订：解子杰任组长）；成员签字确认栏当前为空白，细则经四人签字后生效'
     ],
-    notes: '一手项目文档（PDF，8 页，789104 字节），2026-11-02 由 pypdf 提取全文存档于 research/分工细则-extracted.txt。诚实标注：成员签字栏为空白，细则自述「经全体成员确认后生效」；本站在签字完成前将其作为「成员已编制、待签字确认」的贡献依据展示，不宣称已完成签字。'
+    notes: '一手项目文档（PDF，8 页，789104 字节），2026-11-02 由 pypdf 提取全文存档于 research/分工细则-extracted.txt；原文已托管于本站：https://three-living-maps.pages.dev/team-division.pdf。诚实标注：成员签字栏为空白，细则自述「经全体成员确认后生效」；本站在签字完成前将其作为「成员已编制、待签字确认」的贡献依据展示，不宣称已完成签字。'
   }
 ];
 
