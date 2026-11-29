@@ -105,7 +105,7 @@ npm run tunnel       # 终端 B：通过 localhost.run / serveo 获得 https 地
 
 ```bash
 curl -s http://<域名>/api/health | jq .          # 期望 ok:true, ai:true/false, admin:true/false
-curl -s http://<域名>/api/stats | jq .stats      # 期望 nodes>=141, relations>=233, sources>=43
+curl -s http://<域名>/api/stats | jq .stats      # 期望 nodes>=142, relations>=238, sources>=44
 ```
 
 浏览器打开首页，逐项确认：
@@ -140,7 +140,7 @@ curl -s http://<域名>/api/stats | jq .stats      # 期望 nodes>=141, relation
 **当前状态（2026-11-01 实测）**：已部署并验证。
 
 - Worker 地址：`https://three-living-maps.three-living-maps.workers.dev`
-- 数据库：D1 `three-living-maps`（与本地 SQLite 同 schema、同数据：141 节点 / 233 关系 / 43 来源 / 14 评测题）
+- 数据库：D1 `three-living-maps`（与本地 SQLite 同 schema、同数据：142 节点 / 238 关系 / 44 来源 / 14 评测题）
 - 冒烟测试：18/18 通过（首页、三图、星群、X-Ray、深链接刷新、来源库、搜索、AI 生成/降级/越界拒答、反馈真实写入 D1、管理端门控、移动端抽屉、无 JS 错误）
 
 ### 重要实测发现：`workers.dev` 在中国大陆被 DNS 污染
@@ -178,7 +178,9 @@ npx wrangler d1 execute three-living-maps --remote --file=data/d1-seed.sql
 # 4) 密钥（存为 Worker secret，不进代码/仓库）
 npx wrangler secret put LLM_API_KEY
 npx wrangler secret put LLM_BASE_URL
-npx wrangler secret put LLM_MODEL
+# 注意：LLM_MODEL 不要再用 secret 设置——主模型口径已在 wrangler.toml [vars] 固定为
+# glm-4.7-flash（2026-11-29 起）。若控制台/secret 里残留 LLM_MODEL=deepseek-flash，请删除，
+# 否则实际主渠道会与站点文案、EV-01 参考答案矛盾。
 npx wrangler secret put ADMIN_TOKEN          # 可选：启用管理端
 
 # 5a) Workers 版（全球可达，国内 DNS 被污染）

@@ -16,6 +16,8 @@ database_name = "three-living-maps"
 database_id = "b4248189-59d4-4b08-b883-eb472a730cf9"
 
 [vars]
+# 与根目录 wrangler.toml 保持一致：主模型固定 GLM-4.7-Flash（见根配置内注释）。
+LLM_MODEL = "glm-4.7-flash"
 AI_MAX_TOKENS = "3200"
 AI_TEMPERATURE = "0.2"
 AI_TIMEOUT_MS = "90000"
