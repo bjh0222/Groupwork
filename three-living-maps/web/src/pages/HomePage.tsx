@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { useAsync } from '@/lib/useAsync';
 import { useMapStore } from '@/store/useMapStore';
 import { AIAssistantLens } from '@/components/AIAssistantLens';
 import { Tag } from '@/lib/ui';
@@ -19,9 +20,34 @@ const CARDS = [
     points: ['认识方法：系统观、发展观（课程要求）+ 证据观（项目自定义，已标注）', '分析方法：课程列出六种，其中三种配有真实案例', '认识修正按「原来以为 → 变化 → 现在理解 → 仍不知道」四段书写', '个人经历与成员贡献留补录入口，不虚构'] }
 ];
 
+// 探索路径（评审反馈：首页缺少「从总问题走进三张地图」的显性指引）。
+// 每一步都指向站内的真实节点/地图，让首次访问者能顺着一条问题链走下去，而不是把三张图当静态资料。
+const PATH_STEPS = [
+  { n: '01', glyph: '◈', label: '先读总问题', to: '/node/D-PROB-01',
+    desc: '领域总问题：如何让 LLM 可靠回答它不完全知道的内容？——三张地图都围绕它展开。' },
+  { n: '02', glyph: '◇', label: '看问题与方法', to: '/maps/domain', map: 'domain',
+    desc: '进领域地图：从问题拆解、RAG 到引用与拒答，找到「可靠性」的技术答案。' },
+  { n: '03', glyph: '◉', label: '看参与者与成本', to: '/maps/ecosystem', map: 'ecosystem',
+    desc: '进生态地图：谁提供论文/模型/工具、谁承担成本与责任，看清方法落地的条件。' },
+  { n: '04', glyph: '✦', label: '看我们怎么认识', to: '/maps/cognition', map: 'cognition',
+    desc: '进认知地图：用系统观、发展观与真实案例，理解这套判断是怎么修正出来的。' },
+  { n: '05', glyph: '→', label: '带着问题问 AI', to: '/assistant',
+    desc: '最后用 AI 助手：只依据上面已核实的地图内容作答，每条结论都附可点击引用。' }
+];
+
+const OBJ_LABEL: Record<string, string> = {
+  node: '节点', relation: '关系', source: '来源', eval: '评测',
+  feedback: '反馈', candidate: '候选内容', system: '系统'
+};
+
 export function HomePage() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const setActiveMap = useMapStore((s) => s.setActiveMap);
+
+  // 更新留痕（评审反馈：「活地图」的更新记录没在站点上明显露出）。
+  // 公开 /api/updates 只读、无需登录，失败时静默降级为空，不影响首页其余内容。
+  const { data: updatesData } = useAsync(() => api.updates({ limit: 5 }), []);
+  const updates = updatesData?.updates || [];
 
   useEffect(() => { api.meta().then(setMeta).catch(() => setMeta(null)); }, []);
   const stats = (meta?.stats || {}) as Record<string, number | Record<string, number>>;
@@ -51,7 +77,43 @@ export function HomePage() {
           <Tag>{String(stats.sources ?? '—')} 条来源</Tag>
           <Tag>{String(stats.eval_items ?? '—')} 道评测题</Tag>
           <Tag tone="accent">快变量核查日期 2026-11-01</Tag>
+          {updates[0] && (
+            <Link to="/updates" className="underline decoration-dotted hover:text-[color:var(--accent)]" title="查看全部更新记录">
+              <Tag tone="accent">最近更新 {updates[0].date}</Tag>
+            </Link>
+          )}
         </div>
+      </section>
+
+      {/* 探索路径（评审反馈：首页缺少「从总问题走进三张地图」的指引） */}
+      <section className="card mb-7 p-4">
+        <div className="mb-1 flex flex-wrap items-baseline gap-2">
+          <h2 className="font-serif text-[18px]">从这里开始：一个总问题，三张地图</h2>
+          <span className="text-[11.5px] text-muted">首次访问建议按 01 → 05 顺序走一遍</span>
+        </div>
+        <p className="mb-3 max-w-3xl text-[12.5px] leading-relaxed text-secondary">
+          这不是三份静态资料，而是围绕同一个真实问题展开、可持续更新的三张活地图。
+          沿下面的问题链，从总问题依次走进三张地图，最后用 AI 助手把已核实的内容串成带引用的答案。
+        </p>
+        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {PATH_STEPS.map((s) => (
+            <li key={s.n} className="relative">
+              <Link to={s.to} onClick={s.map ? () => setActiveMap(s.map as never) : undefined}
+                className="group flex h-full flex-col rounded-sm border border-subtle bg-[color:var(--surface)] p-3 transition hover:border-[color:var(--accent)] hover:shadow-raised">
+                <div className="mb-1.5 flex items-center gap-2">
+                  <span aria-hidden="true" className="font-mono text-[11px] text-[color:var(--accent)]">{s.n}</span>
+                  <span aria-hidden="true" className="text-[14px] text-[color:var(--accent)]">{s.glyph}</span>
+                </div>
+                <h3 className="text-[13px] font-medium leading-snug">{s.label}</h3>
+                <p className="mt-1 flex-1 text-[11.5px] leading-snug text-muted">{s.desc}</p>
+                <span className="mt-2 text-[11px] text-[color:var(--accent)] group-hover:underline">
+                  {s.map ? '进入地图 →' : s.to === '/node/D-PROB-01' ? '看这个节点 →' : '打开 →'}
+                </span>
+              </Link>
+              {s.n !== '05' && <span aria-hidden="true" className="absolute -right-[7px] top-1/2 z-10 hidden -translate-y-1/2 text-[13px] text-muted lg:block">›</span>}
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* 三张地图入口 */}
@@ -77,6 +139,38 @@ export function HomePage() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* 更新留痕（评审反馈：「活地图」的更新记录没在站点上明显露出来） */}
+      <section className="card mb-7 border-[color:var(--accent)] p-4">
+        <div className="mb-1 flex flex-wrap items-baseline gap-2">
+          <h2 className="font-serif text-[18px]">活地图 · 最近更新</h2>
+          <Tag tone="accent">持续更新中</Tag>
+          <Link to="/updates" className="ml-auto text-[12px] underline decoration-dotted hover:text-[color:var(--accent)]">
+            查看全部更新记录 →
+          </Link>
+        </div>
+        <p className="mb-3 max-w-3xl text-[12.5px] leading-relaxed text-secondary">
+          三张地图会随课程资料核查与同学反馈持续修订。下列为最近几次真实修改留痕（日期 · 对象 · 变更 · 原因），
+          完整记录见「更新记录」页——这正是「活地图」与静态资料库的区别。
+        </p>
+        {updates.length ? (
+          <ol className="relative space-y-2 border-l border-subtle pl-4">
+            {updates.map((u) => (
+              <li key={u.id} className="relative">
+                <span aria-hidden="true" className="absolute -left-[21px] top-2 h-2 w-2 rounded-full bg-[color:var(--accent)]" />
+                <div className="flex flex-wrap items-baseline gap-2 text-[11.5px]">
+                  <time dateTime={u.date} className="font-mono text-secondary">{u.date}</time>
+                  <Tag tone="muted">{OBJ_LABEL[u.object_type] || u.object_type}</Tag>
+                  <span className="ml-auto text-muted">执行者：{u.updated_by}</span>
+                </div>
+                <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-secondary">{u.change}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="text-[12px] text-muted">更新记录加载中，或当前暂无公开记录。</p>
+        )}
       </section>
 
       {/* AI 能力演示 */}
