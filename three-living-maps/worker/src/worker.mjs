@@ -469,7 +469,14 @@ export default {
       }
 
       if (path === '/api/updates') {
-        const rows = (await db.prepare('SELECT * FROM update_log ORDER BY date DESC, id DESC LIMIT 500').all()).results
+        const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 200, 1), 500);
+        const objectType = url.searchParams.get('type');
+        let sql = 'SELECT * FROM update_log';
+        const args = [];
+        if (objectType) { sql += ' WHERE object_type=?'; args.push(objectType); }
+        sql += ' ORDER BY date DESC, id DESC LIMIT ?';
+        args.push(limit);
+        const rows = (await db.prepare(sql).bind(...args).all()).results
           .map((r) => ({ ...r, source_ids: parseJson(r.source_ids, []) }));
         return withSec(json({ ok: true, count: rows.length, updates: rows }));
       }

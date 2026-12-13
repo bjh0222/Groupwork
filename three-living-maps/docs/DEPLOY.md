@@ -195,16 +195,8 @@ npx wrangler pages deploy pages-dist --project-name three-living-maps
 Pages 部署目录 `pages-dist/` = 前端产物 + 打包后的 Worker：
 
 ```bash
-npm run build                                  # 产出 web/dist
-python - <<'PY'                                # 或手动复制
-import shutil, os
-os.makedirs('pages-dist', exist_ok=True)
-for f in os.listdir('web/dist'):
-    s=os.path.join('web/dist',f); d=os.path.join('pages-dist',f)
-    shutil.rmtree(d, ignore_errors=True) if os.path.isdir(s) else (os.remove(d) if os.path.exists(d) else None)
-    shutil.copytree(s,d) if os.path.isdir(s) else shutil.copy2(s,d)
-PY
-npx esbuild worker/src/worker.mjs --bundle --format=esm --platform=browser --outfile=pages-dist/_worker.js
+# 同时产出 web/dist（Express/Workers 使用）与 pages-dist（Pages 使用，含 _worker.js）
+npm run build
 npx wrangler pages deploy pages-dist --project-name three-living-maps
 ```
 
