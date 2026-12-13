@@ -178,8 +178,8 @@ npx wrangler d1 execute three-living-maps --remote --file=data/d1-seed.sql
 # 4) 密钥（存为 Worker secret，不进代码/仓库）
 npx wrangler secret put LLM_API_KEY
 npx wrangler secret put LLM_BASE_URL
-# LLM_MODEL 必须作为 Pages 项目环境变量设置，并与上面的 KEY/BASE_URL 所属平台一致；
-# 不要在 wrangler.toml [vars] 重复声明，否则发布时会报同名绑定冲突。
+# LLM_MODEL 已在 wrangler.toml [vars] 固定为 deepseek-flash，必须与 KEY/BASE_URL 所属平台一致；
+# 不要再在 Pages 控制台设置同名项目变量，否则发布时会报同名绑定冲突。
 npx wrangler secret put ADMIN_TOKEN          # 可选：启用管理端
 
 # 5a) Workers 版（全球可达，国内 DNS 被污染）

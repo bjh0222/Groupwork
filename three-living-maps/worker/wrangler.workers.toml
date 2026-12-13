@@ -16,7 +16,8 @@ database_name = "three-living-maps"
 database_id = "b4248189-59d4-4b08-b883-eb472a730cf9"
 
 [vars]
-# LLM_MODEL 由部署环境（Worker secret / 项目变量）管理，此处不要重复声明。
+# 与根配置保持一致；不要在 Worker 项目另设同名 secret/变量。
+LLM_MODEL = "deepseek-flash"
 AI_MAX_TOKENS = "3200"
 AI_TEMPERATURE = "0.2"
 AI_TIMEOUT_MS = "90000"

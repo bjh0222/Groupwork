@@ -14,8 +14,9 @@ database_name = "three-living-maps"
 database_id = "b4248189-59d4-4b08-b883-eb472a730cf9"
 
 [vars]
-# LLM_MODEL 由 Pages 项目环境变量管理，必须与 LLM_API_KEY、LLM_BASE_URL 所属平台一致。
-# 不要同时写进 [vars]：Pages 会因同名绑定冲突而拒绝发布（2026-12-13 部署复核）。
+# LLM_MODEL 固定在此处，必须与 LLM_API_KEY、LLM_BASE_URL 所属平台一致。
+# 不要在 Pages 控制台再设置同名项目变量，否则会因绑定冲突拒绝发布（2026-12-13 复核）。
+LLM_MODEL = "deepseek-flash"
 AI_MAX_TOKENS = "3200"
 AI_TEMPERATURE = "0.2"
 AI_TIMEOUT_MS = "90000"
