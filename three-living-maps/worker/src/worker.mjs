@@ -652,6 +652,9 @@ export default {
 // ---------- 统计 / 探索 / 管理端 ----------
 async function statsOf(db) {
   const one = async (sql, ...a) => (await db.prepare(sql).bind(...a).first())?.c ?? 0;
+  const evNodes = (status) => one("SELECT COUNT(*) c FROM nodes WHERE evidence_status=? AND is_candidate=0 AND status='published'", status);
+  const evRels = (status) => one('SELECT COUNT(*) c FROM relations WHERE evidence_status=?', status);
+  const latestEval = await db.prepare('SELECT total, passed, run_at, model, channel FROM eval_runs ORDER BY id DESC LIMIT 1').first();
   return {
     nodes: await one("SELECT COUNT(*) c FROM nodes WHERE is_candidate=0 AND status='published'"),
     nodes_by_map: {
@@ -659,7 +662,19 @@ async function statsOf(db) {
       ecosystem: await one("SELECT COUNT(*) c FROM nodes WHERE map_type='ecosystem' AND is_candidate=0 AND status='published'"),
       cognition: await one("SELECT COUNT(*) c FROM nodes WHERE map_type='cognition' AND is_candidate=0 AND status='published'")
     },
+    nodes_by_evidence: {
+      '已核实': await evNodes('已核实'),
+      '部分核实': await evNodes('部分核实'),
+      '推断': await evNodes('推断'),
+      '待核实': await evNodes('待核实')
+    },
     relations: await one('SELECT COUNT(*) c FROM relations'),
+    relations_by_evidence: {
+      '已核实': await evRels('已核实'),
+      '部分核实': await evRels('部分核实'),
+      '推断': await evRels('推断'),
+      '待核实': await evRels('待核实')
+    },
     sources: await one('SELECT COUNT(*) c FROM sources'),
     updates: await one('SELECT COUNT(*) c FROM update_log'),
     feedback: await one('SELECT COUNT(*) c FROM feedback'),
@@ -667,6 +682,14 @@ async function statsOf(db) {
     candidates: await one('SELECT COUNT(*) c FROM candidate_content'),
     candidates_pending: await one("SELECT COUNT(*) c FROM candidate_content WHERE review_status='待审核'"),
     eval_items: await one('SELECT COUNT(*) c FROM eval_items WHERE active=1'),
+    eval_latest: latestEval ? {
+      total: latestEval.total,
+      passed: latestEval.passed,
+      pass_rate: latestEval.total ? Math.round(latestEval.passed / latestEval.total * 100) : 0,
+      run_at: latestEval.run_at,
+      model: latestEval.model,
+      channel: latestEval.channel
+    } : null,
     stale: await one("SELECT COUNT(*) c FROM nodes WHERE fast_variable=1 AND is_candidate=0 AND status='published' AND last_checked < date('now','-28 day')"),
     ai_calls: await one('SELECT COUNT(*) c FROM ai_usage')
   };
