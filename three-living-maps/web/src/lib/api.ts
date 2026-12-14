@@ -2,7 +2,7 @@
 // 前端不含任何密钥；所有写操作走 /api/admin/* 并需要用户在管理页手动输入令牌（仅存内存）。
 import type {
   AiAnswer, CandidateEntry, EvalItem, EvalRun, FeedbackEntry, MapNode,
-  Meta, NodeDetail, Relation, SearchHit, Source, UpdateEntry
+  Meta, NodeDetail, Relation, SearchHit, SiteStats, Source, UpdateEntry
 } from './types';
 
 const BASE = (import.meta.env?.VITE_API_BASE as string | undefined) || '';
@@ -62,7 +62,7 @@ const qs = (o: Record<string, unknown>) => {
 export const api = {
   health: () => req<{ ok: boolean; time: string; node: string; ai: boolean; admin: boolean }>('/api/health'),
   meta: () => req<Meta>('/api/meta'),
-  stats: () => req<{ ok: boolean; stats: Record<string, number | Record<string, number>> }>('/api/stats'),
+  stats: () => req<{ ok: boolean; stats: SiteStats }>('/api/stats'),
 
   nodes: (o: { map?: string; type?: string; q?: string; track?: string; evidence?: string; status?: string } = {}) =>
     req<{ ok: boolean; count: number; nodes: MapNode[] }>('/api/nodes' + qs(o)),

@@ -3,7 +3,7 @@
 // · 节点按板块分组渲染，选中节点时通过 X-Ray 覆盖层画出跨图引力线
 // · 跨图联动：选中节点后，侧栏列出它在其他两张地图中的关联
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { useAsync } from '@/lib/useAsync';
 import { useMapStore } from '@/store/useMapStore';
@@ -18,6 +18,13 @@ const MAP_TITLE: Record<MapType, { t: string; sub: string }> = {
   domain: { t: '领域地图', sub: '以中枢任务「基于课程资料的知识问答」辐射六大板块：问题与任务、概念与原理、方法与技术路线、软件与模型、数据与实践资源、课程与学习路径。' },
   ecosystem: { t: '生态地图', sub: '以「参与者 × 关系链」组织：主线 A 从论文到本组应用，辅线 B 谁承担成本，并选取与主线直接相关的少量其他观察维度。' },
   cognition: { t: '认知地图', sub: '认识方法、分析方法、真实案例、成长习惯与认识修正；真实案例来自本项目实际执行记录，个人经历由成员补录，不虚构。' }
+};
+
+// 从总问题进图的导引文案（评审反馈：三图联动已成网，缺从总问题进图的导引）
+const ENTRY_GUIDE: Record<MapType, string> = {
+  domain: '本图围绕总问题「如何让 LLM 可靠回答它不完全知道的内容」展开：从问题拆解、RAG 到引用与拒答，找到「可靠性」的技术答案。',
+  ecosystem: '本图回答总问题落地到真实参与者的视角：谁提供论文、模型与工具，谁承担成本与责任，方法能否真正跑起来。',
+  cognition: '本图记录我们如何用系统观、发展观与证据观，认识并修正上面这些判断——是总问题背后的认识过程。'
 };
 
 export function MapPage() {
@@ -124,6 +131,20 @@ export function MapPage() {
           <Tag tone="muted">X-Ray {isXRayActive ? '开' : '关'}</Tag>
         </div>
       </header>
+
+      {/* 从总问题进图（评审反馈：三图联动已成网，缺从总问题进图的导引） */}
+      <Link to="/node/D-PROB-01"
+        className="card mb-4 flex items-start gap-3 border-[color:var(--accent)] p-3 transition hover:shadow-raised">
+        <span aria-hidden="true" className="mt-0.5 flex-none text-[18px] leading-none text-[color:var(--accent)]">◈</span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-2">
+            <span className="font-serif text-[14px]">从总问题进图</span>
+            <span className="text-[11.5px] text-muted">领域总问题 · D-PROB-01</span>
+          </div>
+          <p className="mt-0.5 text-[12.5px] leading-relaxed text-secondary">{ENTRY_GUIDE[mapType]}</p>
+          <span className="mt-1 inline-block text-[11.5px] text-[color:var(--accent)]">查看总问题节点 →</span>
+        </div>
+      </Link>
 
       {/* 筛选栏 */}
       <div className="card mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 p-2.5 text-[12px]">

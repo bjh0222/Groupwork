@@ -23,7 +23,14 @@ export function EvalPage() {
 
       {/* 最新运行结果 */}
       <section className="card mb-5 p-4">
-        <h2 className="mb-2 font-serif text-[16px]">最新一次真实运行</h2>
+        <div className="mb-2 flex flex-wrap items-baseline gap-3">
+          <h2 className="font-serif text-[16px]">最新一次真实运行</h2>
+          {latest && latest.total > 0 && (
+            <span className="font-mono text-[18px] leading-none text-[color:var(--accent)]">
+              {Math.round((latest.passed / latest.total) * 100)}% 实测通过率
+            </span>
+          )}
+        </div>
         {!latest ? (
           <EmptyState title="尚未运行评测"
             hint={<>
@@ -34,7 +41,8 @@ export function EvalPage() {
         ) : (
           <>
             <div className="mb-3 flex flex-wrap items-center gap-2 text-[12px]">
-              <Tag tone="accent">通过 {latest.passed} / {latest.total}</Tag>
+              <Tag tone="accent">实测通过率 {latest.total ? Math.round((latest.passed / latest.total) * 100) : 0}%</Tag>
+              <Tag>通过 {latest.passed} / {latest.total}</Tag>
               <time dateTime={latest.run_at} className="font-mono text-muted">{latest.run_at.replace('T', ' ').slice(0, 19)}</time>
               {latest.model && <Tag tone="muted">{latest.model}</Tag>}
               {latest.channel && <Tag tone="muted">渠道 {latest.channel}</Tag>}
