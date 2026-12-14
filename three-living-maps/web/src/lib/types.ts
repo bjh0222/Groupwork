@@ -92,13 +92,29 @@ export interface AiAnswer {
   };
 }
 
+export interface EvalLatestSummary {
+  total: number; passed: number; pass_rate: number;
+  run_at: string; model: string | null; channel: string | null;
+}
+
+export interface SiteStats {
+  nodes: number; relations: number; sources: number; updates: number;
+  feedback: number; feedback_pending: number;
+  candidates: number; candidates_pending: number;
+  eval_items: number; stale: number; ai_calls: number;
+  nodes_by_map: Record<string, number>;
+  nodes_by_evidence: Record<string, number>;
+  relations_by_evidence: Record<string, number>;
+  eval_latest: EvalLatestSummary | null;
+}
+
 export interface Meta {
   relation_types: string[]; coverage: string[]; evidence_status: EvidenceStatus[];
   knowledge_status: KnowledgeStatus[]; node_types: string[];
   ai: { enabled: boolean; channels: { id: string; name: string; model: string; baseUrl?: string }[];
         primary: { id: string; model: string } | null; note: string | null };
   admin_enabled: boolean; max_question_len: number;
-  stats: Record<string, number | Record<string, number>>;
+  stats: SiteStats;
 }
 
 export interface NodeDetail {

@@ -2,11 +2,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
+import type { SiteStats } from '@/lib/types';
 
 export function AppFooter() {
-  const [stats, setStats] = useState<Record<string, number | Record<string, number>> | null>(null);
+  const [stats, setStats] = useState<SiteStats | null>(null);
   useEffect(() => { api.stats().then((r) => setStats(r.stats)).catch(() => setStats(null)); }, []);
-  const byMap = (stats?.nodes_by_map || {}) as Record<string, number>;
+  const byMap = stats?.nodes_by_map || {};
 
   return (
     <footer className="mt-10 border-t border-subtle bg-[color:var(--surface-raised)]">

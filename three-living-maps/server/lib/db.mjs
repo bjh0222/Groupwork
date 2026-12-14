@@ -297,6 +297,9 @@ export function listCandidates({ status, limit = 200 } = {}) {
 export function stats() {
   const d = getDb();
   const one = (sql, ...a) => d.prepare(sql).get(...a);
+  const evNodes = (status) => one("SELECT COUNT(*) c FROM nodes WHERE evidence_status=? AND is_candidate=0 AND status='published'", status).c;
+  const evRels = (status) => one('SELECT COUNT(*) c FROM relations WHERE evidence_status=?', status).c;
+  const latestEval = one('SELECT total, passed, run_at, model, channel FROM eval_runs ORDER BY id DESC LIMIT 1');
   return {
     nodes: one("SELECT COUNT(*) c FROM nodes WHERE is_candidate=0 AND status='published'").c,
     nodes_by_map: {
@@ -304,7 +307,19 @@ export function stats() {
       ecosystem: one("SELECT COUNT(*) c FROM nodes WHERE map_type='ecosystem' AND is_candidate=0 AND status='published'").c,
       cognition: one("SELECT COUNT(*) c FROM nodes WHERE map_type='cognition' AND is_candidate=0 AND status='published'").c
     },
+    nodes_by_evidence: {
+      '已核实': evNodes('已核实'),
+      '部分核实': evNodes('部分核实'),
+      '推断': evNodes('推断'),
+      '待核实': evNodes('待核实')
+    },
     relations: one('SELECT COUNT(*) c FROM relations').c,
+    relations_by_evidence: {
+      '已核实': evRels('已核实'),
+      '部分核实': evRels('部分核实'),
+      '推断': evRels('推断'),
+      '待核实': evRels('待核实')
+    },
     sources: one('SELECT COUNT(*) c FROM sources').c,
     updates: one('SELECT COUNT(*) c FROM update_log').c,
     feedback: one('SELECT COUNT(*) c FROM feedback').c,
@@ -312,6 +327,14 @@ export function stats() {
     candidates: one('SELECT COUNT(*) c FROM candidate_content').c,
     candidates_pending: one("SELECT COUNT(*) c FROM candidate_content WHERE review_status='待审核'").c,
     eval_items: one('SELECT COUNT(*) c FROM eval_items WHERE active=1').c,
+    eval_latest: latestEval ? {
+      total: latestEval.total,
+      passed: latestEval.passed,
+      pass_rate: latestEval.total ? Math.round(latestEval.passed / latestEval.total * 100) : 0,
+      run_at: latestEval.run_at,
+      model: latestEval.model,
+      channel: latestEval.channel
+    } : null,
     stale: one("SELECT COUNT(*) c FROM nodes WHERE fast_variable=1 AND is_candidate=0 AND status='published' AND last_checked < date('now','-28 day')").c,
     ai_calls: one('SELECT COUNT(*) c FROM ai_usage').c
   };

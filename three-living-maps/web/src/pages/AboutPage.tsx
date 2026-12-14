@@ -8,7 +8,7 @@ import type { Meta } from '@/lib/types';
 export function AboutPage() {
   const [meta, setMeta] = useState<Meta | null>(null);
   useEffect(() => { api.meta().then(setMeta).catch(() => setMeta(null)); }, []);
-  const s = (meta?.stats || {}) as Record<string, number | Record<string, number>>;
+  const s = meta?.stats;
 
   return (
     <div className="mx-auto max-w-[900px] px-3 py-5 sm:px-5">
@@ -30,9 +30,9 @@ export function AboutPage() {
       <section className="card mb-4 p-4">
         <h2 className="mb-2 font-serif text-[16px]">三张地图的分工与联动</h2>
         <ul className="space-y-1.5 text-[13px] leading-relaxed text-secondary">
-          <li>· <b>领域地图</b>（{String((s.nodes_by_map as Record<string, number>)?.domain ?? '—')} 节点）：问题与任务、概念与原理、方法与技术路线、软件与模型、数据与实践资源、课程与学习路径。</li>
-          <li>· <b>生态地图</b>（{String((s.nodes_by_map as Record<string, number>)?.ecosystem ?? '—')} 节点）：参与者 × 关系链。主线 A 从论文到本组应用，辅线 B 谁承担成本，另选取少量直接相关的其他观察维度。</li>
-          <li>· <b>认知地图</b>（{String((s.nodes_by_map as Record<string, number>)?.cognition ?? '—')} 节点）：认识方法、分析方法、真实案例、成长习惯与认识修正。</li>
+          <li>· <b>领域地图</b>（{String(s?.nodes_by_map?.domain ?? '—')} 节点）：问题与任务、概念与原理、方法与技术路线、软件与模型、数据与实践资源、课程与学习路径。</li>
+          <li>· <b>生态地图</b>（{String(s?.nodes_by_map?.ecosystem ?? '—')} 节点）：参与者 × 关系链。主线 A 从论文到本组应用，辅线 B 谁承担成本，另选取少量直接相关的其他观察维度。</li>
+          <li>· <b>认知地图</b>（{String(s?.nodes_by_map?.cognition ?? '—')} 节点）：认识方法、分析方法、真实案例、成长习惯与认识修正。</li>
           <li>· <b>联动机制</b>：全站节点 ID 唯一（D-/E-/C- 前缀区分），三图共享节点与来源，不为同一概念建重复副本。
             选中任一节点时，<Link to="/maps/domain" className="underline decoration-dotted">X-Ray 透视镜</Link>会在图内画出引力线，
             侧栏列出它在另外两张地图中的关联；移动端转为底部抽屉的多维标签流。</li>
@@ -70,7 +70,7 @@ export function AboutPage() {
           <li>· <b>运行记录</b>：模型调用的耗时与 token 用量、评测运行结果均来自实际执行，写入数据库与 JSON 文件。</li>
         </ul>
         <p className="mt-2 text-[12.5px] text-muted">
-          完整来源清单见<Link to="/sources" className="mx-1 underline decoration-dotted">来源库</Link>（{String(s.sources ?? '—')} 条），
+          完整来源清单见<Link to="/sources" className="mx-1 underline decoration-dotted">来源库</Link>（{String(s?.sources ?? '—')} 条），
           每条含标题、发布机构、作者、URL、发布日期、访问日期、支持的具体结论与备注。
         </p>
       </section>

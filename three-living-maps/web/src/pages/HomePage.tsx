@@ -6,7 +6,7 @@ import { useAsync } from '@/lib/useAsync';
 import { useMapStore } from '@/store/useMapStore';
 import { AIAssistantLens } from '@/components/AIAssistantLens';
 import { Tag } from '@/lib/ui';
-import type { Meta } from '@/lib/types';
+import type { Meta, SiteStats } from '@/lib/types';
 
 const CARDS = [
   { id: 'domain', to: '/maps/domain', title: '领域地图', glyph: '◈',
@@ -40,6 +40,37 @@ const OBJ_LABEL: Record<string, string> = {
   feedback: '反馈', candidate: '候选内容', system: '系统'
 };
 
+// 证据四级状态（用于首页「内容核实状态」进度条）
+const EV_STATUSES = [
+  { key: '已核实', glyph: '✓', color: 'var(--ev-verified)' },
+  { key: '部分核实', glyph: '◐', color: 'var(--ev-partial)' },
+  { key: '推断', glyph: '→', color: 'var(--ev-inferred)' },
+  { key: '待核实', glyph: '?', color: 'var(--ev-unverified)' }
+] as const;
+
+function EvidenceBars({ counts }: { counts?: Record<string, number> }) {
+  const total = (counts ? Object.values(counts) : []).reduce((a, b) => a + b, 0);
+  if (!total) return <p className="text-[12px] text-muted">暂无核实状态统计。</p>;
+  return (
+    <ul className="space-y-1.5">
+      {EV_STATUSES.map((s) => {
+        const c = counts?.[s.key] ?? 0;
+        const pct = Math.round((c / total) * 100);
+        return (
+          <li key={s.key} className="flex items-center gap-2 text-[12px]">
+            <span className="w-16 flex-none text-muted">{s.glyph} {s.key}</span>
+            <span className="w-6 flex-none text-right font-mono text-[color:var(--text-primary)]">{c}</span>
+            <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-[color:var(--surface-sunken)]">
+              <div className="h-full rounded-full" style={{ width: pct + '%', backgroundColor: s.color }} />
+            </div>
+            <span className="w-9 flex-none text-right font-mono text-muted">{pct}%</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function HomePage() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const setActiveMap = useMapStore((s) => s.setActiveMap);
@@ -50,7 +81,7 @@ export function HomePage() {
   const updates = updatesData?.updates || [];
 
   useEffect(() => { api.meta().then(setMeta).catch(() => setMeta(null)); }, []);
-  const stats = (meta?.stats || {}) as Record<string, number | Record<string, number>>;
+  const stats: SiteStats | undefined = meta?.stats;
 
   return (
     <div className="mx-auto max-w-[1400px] px-3 py-6 sm:px-5">
@@ -72,11 +103,16 @@ export function HomePage() {
           资料未覆盖时明确说明缺口，越界问题直接拒答，绝不编造。
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-[11.5px]">
-          <Tag>{String(stats.nodes ?? '—')} 个节点</Tag>
-          <Tag>{String(stats.relations ?? '—')} 条关系</Tag>
-          <Tag>{String(stats.sources ?? '—')} 条来源</Tag>
-          <Tag>{String(stats.eval_items ?? '—')} 道评测题</Tag>
+          <Tag>{String(stats?.nodes ?? '—')} 个节点</Tag>
+          <Tag>{String(stats?.relations ?? '—')} 条关系</Tag>
+          <Tag>{String(stats?.sources ?? '—')} 条来源</Tag>
+          <Tag>{String(stats?.eval_items ?? '—')} 道评测题</Tag>
           <Tag tone="accent">快变量核查日期 2026-11-01</Tag>
+          {stats?.eval_latest && (
+            <Link to="/eval" className="underline decoration-dotted hover:text-[color:var(--accent)]" title="查看评测报告">
+              <Tag tone="accent">评测实测通过率 {stats.eval_latest.pass_rate}%（{stats.eval_latest.passed}/{stats.eval_latest.total}）</Tag>
+            </Link>
+          )}
           {updates[0] && (
             <Link to="/updates" className="underline decoration-dotted hover:text-[color:var(--accent)]" title="查看全部更新记录">
               <Tag tone="accent">最近更新 {updates[0].date}</Tag>
@@ -92,7 +128,8 @@ export function HomePage() {
           <span className="text-[11.5px] text-muted">首次访问建议按 01 → 05 顺序走一遍</span>
         </div>
         <p className="mb-3 max-w-3xl text-[12.5px] leading-relaxed text-secondary">
-          这不是三份静态资料，而是围绕同一个真实问题展开、可持续更新的三张活地图。
+          三张地图不是互不相关的静态资料，而是通过跨图关系连成一张网——
+          <b>{stats?.nodes ?? '—'} 个节点、{stats?.relations ?? '—'} 条关系</b>，共同围绕同一个真实问题展开、可持续更新。
           沿下面的问题链，从总问题依次走进三张地图，最后用 AI 助手把已核实的内容串成带引用的答案。
         </p>
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
@@ -171,6 +208,28 @@ export function HomePage() {
         ) : (
           <p className="text-[12px] text-muted">更新记录加载中，或当前暂无公开记录。</p>
         )}
+      </section>
+
+      {/* 内容核实状态（评审反馈：核实状态提到首页） */}
+      <section className="card mb-7 p-4">
+        <div className="mb-1 flex flex-wrap items-baseline gap-2">
+          <h2 className="font-serif text-[18px]">内容核实状态</h2>
+          <span className="text-[11.5px] text-muted">证据四级状态 · 节点与关系均标注</span>
+        </div>
+        <p className="mb-3 max-w-3xl text-[12.5px] leading-relaxed text-secondary">
+          全站每个节点与每条关系都带有证据状态（已核实 / 部分核实 / 推断 / 待核实），
+          且同时用符号与文字标注、不单靠颜色区分。以下是当前正式地图的核实进度快照。
+        </p>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <h3 className="mb-1.5 text-[12.5px] font-medium">节点核实状态（{stats?.nodes ?? '—'}）</h3>
+            <EvidenceBars counts={stats?.nodes_by_evidence} />
+          </div>
+          <div>
+            <h3 className="mb-1.5 text-[12.5px] font-medium">关系核实状态（{stats?.relations ?? '—'}）</h3>
+            <EvidenceBars counts={stats?.relations_by_evidence} />
+          </div>
+        </div>
       </section>
 
       {/* AI 能力演示 */}
